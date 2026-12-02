@@ -2,6 +2,8 @@
 __pycache__/
 *.py[cod]
 *$py.class
+outputs/modelo_lightgbm_optimizado.pkl
+outputs/preprocesador_spotify.pkl
 
 # Python bytecode
 *.pyc

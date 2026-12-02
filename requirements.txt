@@ -1,0 +1,16 @@
+
+fg-data-profiling
+pandas
+matplotlib
+seaborn
+numpy
+category-encoders
+scikit-learn
+imbalanced-learn
+plotly
+scipy
+xgboost
+joblib
+lightgbm
+openpyxl
+streamlit
