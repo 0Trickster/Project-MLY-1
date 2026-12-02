@@ -12,12 +12,13 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-VERDE = "#1DB954"  # Verde oficial Spotify
-VERDE_HOVER = "#1ED760"  # Verde brillante al pasar el cursor
-NEGRO_FONDO = "#121212"  # Fondo principal Spotify
-GRIS_TARJETA = "#181818"  # Fondo de tarjetas/formularios
-GRIS_ELEVADO = "#282828"  # Inputs y bordes sutiles
-GRIS_TEXTO = "#B3B3B3"  # Texto secundario
+#Paleta de colores
+VERDE = "#1DB954"  
+VERDE_HOVER = "#1ED760"  
+NEGRO_FONDO = "#121212"  
+GRIS_TARJETA = "#181818" 
+GRIS_ELEVADO = "#282828"  
+GRIS_TEXTO = "#B3B3B3" 
 
 st.markdown(
     f"""
@@ -171,8 +172,10 @@ def interpretar_resultado(categoria, probabilidad):
     else:
         matiz = "La categoría ganadora concentra una proporción alta de la probabilidad estimada por el modelo."
 
-    return f"{lectura} {matiz} Utiliza este resultado como un antecedente para evaluar la pista, no como garantía de reproducciones o éxito comercial."
-
+    return (
+        f"{lectura} {matiz} <strong>Recuerda que esta estimación es probabilística y puede contener errores. "
+        f"Tómala solo como un antecedente complementario y prioriza siempre tu criterio artístico y humano.</strong>"
+    )
 
 try:
     preprocesador, modelo = cargar_artefactos()
@@ -188,16 +191,33 @@ except Exception as error:
 st.markdown(
     f"""
     <div style="padding: 8px 0 18px 0;">
-      <div style="display:flex; align-items:center; gap:12px;">
-        <span style="font-size:2.4rem;">🎵</span>
+      <div style="display:flex; align-items:center; gap:16px;">
+        <div style="
+            background-color: {VERDE};
+            box-shadow: 0 4px 14px rgba(29, 185, 84, 0.35);
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        ">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
+               stroke="#000000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
         <div>
           <h1 style="margin:0; font-size:2.1rem;">Spotify Track Analyzer</h1>
-          <p style="margin:4px 0 0 0; color:{VERDE_HOVER};">
+          <p style="margin:4px 0 0 0; color:{VERDE_HOVER}; font-weight:500;">
             Evaluación de popularidad musical mediante Machine Learning (LightGBM)
           </p>
         </div>
       </div>
-      <p style="max-width:900px; margin-top:14px; color:#B8C4BE;">
+      <p style="max-width:900px; margin-top:14px; color:#B3B3B3;">
         Explora cómo las características musicales de una pista se relacionan con
         las categorías de popularidad aprendidas por el modelo. Una herramienta
         de apoyo para el análisis de catálogos y la evaluación A&amp;R.
@@ -208,6 +228,36 @@ st.markdown(
 )
 
 st.caption("Modelo entrenado con Spotify Tracks Dataset (Kaggle). Las estimaciones reflejan patrones del dataset y no predicen directamente reproducciones futuras.")
+
+st.markdown(
+    f"""
+    <div style="
+        background-color: {GRIS_TARJETA};
+        border: 1px solid {GRIS_ELEVADO};
+        border-left: 4px solid {VERDE};
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 20px;
+    ">
+        <div style="display:flex; align-items:center; gap:9px; color:#FFFFFF; font-weight:600; font-size:0.95rem; margin-bottom:6px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                 stroke="{VERDE_HOVER}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Uso responsable y criterio artístico</span>
+        </div>
+        <p style="margin:0; color:{GRIS_TEXTO}; font-size:0.9rem; line-height:1.5;">
+            Este modelo es únicamente una herramienta de <strong>apoyo y referencia</strong> basada en patrones históricos 
+            del Spotify Tracks Dataset, por lo que está sujeto a márgenes de error y sesgos de datos. 
+            Sus resultados <strong>NO deben utilizarse como un ente decisivo</strong>: la sensibilidad humana, 
+            el contexto cultural y el criterio artístico deben prevalecer <strong>siempre</strong> por sobre cualquier predicción algorítmica.
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 tab1, tab2 = st.tabs(["🎛️ Predicción individual", "📂 Predicción por lote"])
 
@@ -372,10 +422,11 @@ def procesar_lote_csv(contenido_bytes, _preprocesador, _modelo):
 with tab2:
     st.subheader("Evaluación de un catálogo musical")
     st.write(
-        "Carga un archivo CSV con las 14 variables predictoras. Puedes incluir columnas adicionales, como `artists`, `track_name` o `popularity`; se conservarán en el archivo de salida."
+        "Carga un archivo CSV con las 14 variables predictoras. Puedes incluir columnas adicionales, como `artists`, `track_name` o `popularity`. Se conservarán en el archivo de salida."
     )
     st.info(
-        "El archivo debe contener las columnas requeridas y utilizar las mismas categorías y codificaciones del dataset de entrenamiento."
+        "El archivo debe contener las columnas requeridas y utilizar las mismas categorías y codificaciones del dataset de entrenamiento.\n\n" \
+        "Por ejemplo, en `duration_category`, se esperarán valores en español (Larga, Media, Corta) y no en inglés."
     )
     plantilla_csv = (
         pd.DataFrame(columns=COLUMNAS_REQUERIDAS)
@@ -383,7 +434,8 @@ with tab2:
         .encode("utf-8-sig")
     )
     st.download_button(
-        "⬇️ Descargar plantilla CSV",
+        "Descargar plantilla CSV de referencia",
+        icon=":material/download:",
         data=plantilla_csv,
         file_name="plantilla_spotify.csv",
         mime="text/csv",
@@ -458,7 +510,8 @@ with tab2:
 
         csv_out = datos.to_csv(index=False).encode("utf-8-sig")
         st.download_button(
-            label="⬇️ Descargar CSV con predicciones",
+            label="Descargar CSV con predicciones",
+            icon=":material/download:",
             data=csv_out,
             file_name="spotify_predicciones.csv",
             mime="text/csv",
@@ -466,3 +519,14 @@ with tab2:
             use_container_width=True,
             key="descargar_predicciones",
         )
+
+st.divider()
+st.markdown(
+    f"""
+    <div style="text-align: center; color: {GRIS_TEXTO}; font-size: 0.82rem; padding: 8px 0 20px 0;">
+        <strong>Spotify Track Analyzer</strong> · MLY1101 · SCY1102 · Modelo entrenado con fines exploratorios y de apoyo.<br>
+        <u>La música es una expresión humana: ninguna máquina reemplaza la intuición creativa ni el juicio artístico.</u>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
